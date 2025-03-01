@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Predict from "./pages/Predict";
-import Results from "./pages/Results";
+import EnhancedResults from "./pages/EnhancedResults";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
@@ -25,7 +25,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/dataset-upload" element={<DatasetUpload />} />
           <Route path="/predict" element={<Predict />} />
-          <Route path="/results" element={<Results />} />
+          <Route path="/results" element={<EnhancedResults />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
