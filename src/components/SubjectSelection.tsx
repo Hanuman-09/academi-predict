@@ -12,7 +12,15 @@ const AVAILABLE_SUBJECTS = [
   { id: "csa", name: "Computer Systems and Architecture" },
   { id: "cn", name: "Computer Networks" },
   { id: "dbms", name: "Database Management Systems" },
-  { id: "daa", name: "Design and Analysis of Algorithms" }
+  { id: "daa", name: "Design and Analysis of Algorithms" },
+  { id: "dm", name: "Discrete Mathematics" },
+  { id: "oops", name: "Object Oriented Programming using Java" },
+  { id: "cprog", name: "C Programming" },
+  { id: "flat", name: "Formal Language and Automata Theory" },
+  { id: "se", name: "Software Engineering" },
+  { id: "py", name: "Python Programming" },
+  { id: "cd", name: "Compiler Design" },
+  { id: "os", name: "Operating Systems" }
 ];
 
 interface SubjectSelectionProps {
@@ -55,7 +63,7 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
               Choose the subjects you are currently studying this semester
             </p>
             
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {AVAILABLE_SUBJECTS.map(subject => (
                 <div key={subject.id} className="flex items-center space-x-2">
                   <Checkbox 

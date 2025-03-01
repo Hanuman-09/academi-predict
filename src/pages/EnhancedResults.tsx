@@ -3,8 +3,10 @@ import EnhancedResultsChart from "@/components/EnhancedResultsChart";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { BarChart2, RotateCcw, BookOpen } from "lucide-react";
+import { BarChart2, RotateCcw, BookOpen, Award, AlertTriangle } from "lucide-react";
 import { quizData } from "@/data/quizData";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 
 type ResultDataType = {
   score: string;
@@ -42,32 +44,171 @@ const EnhancedResults = () => {
 
   const score = resultData ? parseFloat(resultData.score) : 0;
 
-  // Get recommendation based on score and quiz results
-  const getRecommendation = (score: number, quizResults: Record<string, number> | undefined) => {
-    if (!quizResults) return "";
+  // Get personalized subject-specific recommendations
+  const getSubjectRecommendations = (subjectId: string, score: number) => {
+    const subjectName = quizData[subjectId]?.name || subjectId;
+    const percentage = (score / 10) * 100;
+    
+    if (percentage >= 80) {
+      return {
+        status: "Excellent",
+        color: "text-green-500",
+        icon: <Award className="h-5 w-5 text-green-500" />,
+        advice: `You have a strong understanding of ${subjectName}. Consider exploring advanced topics or helping peers who struggle with this subject.`,
+        resources: [
+          "Look for research papers or advanced textbooks",
+          "Participate in competitive programming or subject competitions",
+          "Consider contributing to open-source projects related to this field"
+        ]
+      };
+    } else if (percentage >= 70) {
+      return {
+        status: "Good",
+        color: "text-blue-500",
+        icon: <BookOpen className="h-5 w-5 text-blue-500" />,
+        advice: `You have a good grasp of ${subjectName} but there's room for improvement. Focus on strengthening your weak areas.`,
+        resources: [
+          "Create comprehensive notes on topics you're less comfortable with",
+          "Practice more examples and problem-solving exercises",
+          "Join study groups to discuss complex concepts"
+        ]
+      };
+    } else if (percentage >= 60) {
+      return {
+        status: "Average",
+        color: "text-yellow-500",
+        icon: <BookOpen className="h-5 w-5 text-yellow-500" />,
+        advice: `Your knowledge of ${subjectName} is average. Dedicate more time to understanding key concepts.`,
+        resources: [
+          "Revisit fundamental concepts through video tutorials or simpler textbooks",
+          "Increase practice with simple to moderate difficulty problems",
+          "Consider seeking help from instructors during office hours"
+        ]
+      };
+    } else {
+      return {
+        status: "Needs Improvement",
+        color: "text-red-500",
+        icon: <AlertTriangle className="h-5 w-5 text-red-500" />,
+        advice: `You need significant improvement in ${subjectName}. Consider seeking additional help and resources.`,
+        resources: [
+          "Schedule regular tutoring sessions or additional classes",
+          "Focus on building a strong foundation before moving to complex topics",
+          "Use flashcards and frequent revision to reinforce basic concepts",
+          "Consider a structured study plan with daily goals for this subject"
+        ]
+      };
+    }
+  };
 
-    // Find weakest subject (lowest quiz score)
+  // Get comprehensive recommendation based on overall score
+  const getComprehensiveRecommendation = (score: number, quizResults: Record<string, number> | undefined, inputData: any) => {
+    if (!quizResults || !inputData) return "";
+
+    // Find weakest and strongest subjects
     let weakestSubject = "";
     let lowestScore = Infinity;
+    let strongestSubject = "";
+    let highestScore = -1;
     
     Object.entries(quizResults).forEach(([subjectId, score]) => {
-      if (score < lowestScore) {
-        lowestScore = score;
+      const percentage = (score / 10) * 100;
+      if (percentage < lowestScore) {
+        lowestScore = percentage;
         weakestSubject = quizData[subjectId]?.name || subjectId;
+      }
+      if (percentage > highestScore) {
+        highestScore = percentage;
+        strongestSubject = quizData[subjectId]?.name || subjectId;
       }
     });
 
+    // Analyze study habits
+    const studyHabitIssues = [];
+    if (inputData.attendance < 80) studyHabitIssues.push("low attendance");
+    if (inputData.studyHours < 10) studyHabitIssues.push("insufficient study hours");
+    if (inputData.sleepHours < 6) studyHabitIssues.push("inadequate sleep");
+    if (inputData.screenTime > 6) studyHabitIssues.push("excessive screen time");
+    
+    const studyHabitStrengths = [];
+    if (inputData.assignmentsCompleted > 85) studyHabitStrengths.push("consistent assignment completion");
+    if (inputData.classParticipation > 75) studyHabitStrengths.push("active class participation");
+    if (inputData.extracurricular > 2 && inputData.extracurricular < 8) studyHabitStrengths.push("balanced extracurricular activities");
+    
+    // Building the comprehensive feedback
+    let feedback = "";
+    
     if (score >= 90) {
-      return `You're on track for excellent performance! Continue your current study habits. Consider mentoring other students, especially in ${weakestSubject} if you can improve there.`;
-    } else if (score >= 80) {
-      return `You're doing well! Focus on maintaining consistency and consider increasing your class participation. Your ${weakestSubject} skills could use some improvement to boost your overall performance.`;
-    } else if (score >= 70) {
-      return `You're on the right track. Consider increasing your study hours for ${weakestSubject} and improving assignment completion rate to move up to the next grade level.`;
-    } else if (score >= 60) {
-      return `You have room for improvement. Focus on attending more classes and dedicating more time to studying, particularly ${weakestSubject} which needs the most attention.`;
-    } else {
-      return `Your current approach needs significant changes. Consider seeking academic support, especially for ${weakestSubject}. Increase attendance, create a structured study plan, and reduce screen time.`;
+      feedback = `<strong>Excellent Performance:</strong> You're performing at an outstanding level. Your strongest subject is ${strongestSubject}, and you've shown great competence across most subjects. `;
+      
+      if (weakestSubject && lowestScore < 90) {
+        feedback += `Even though you're doing great overall, you could still improve in ${weakestSubject} to achieve perfect mastery. `;
+      }
+      
+      if (studyHabitStrengths.length > 0) {
+        feedback += `Your ${studyHabitStrengths.join(", ")} contribute greatly to your success. `;
+      }
+      
+      feedback += `To maintain this performance, consider challenging yourself with advanced topics or competitions, and perhaps mentor other students who could benefit from your knowledge.`;
+    } 
+    else if (score >= 80) {
+      feedback = `<strong>Strong Performance:</strong> You're performing well above average. You excel in ${strongestSubject}, which shows your potential for academic excellence. `;
+      
+      if (weakestSubject) {
+        feedback += `Focus on improving your understanding of ${weakestSubject} to balance your knowledge. `;
+      }
+      
+      if (studyHabitIssues.length > 0) {
+        feedback += `Consider addressing your ${studyHabitIssues.join(", ")} to potentially reach the excellent category. `;
+      }
+      
+      feedback += `Your current study methods are largely effective, but fine-tuning your approach could help you reach the next level.`;
+    } 
+    else if (score >= 70) {
+      feedback = `<strong>Good Performance:</strong> You're performing above average with particular strength in ${strongestSubject}. `;
+      
+      if (weakestSubject) {
+        feedback += `You should prioritize improving in ${weakestSubject}, which is currently your weakest area. `;
+      }
+      
+      if (studyHabitIssues.length > 0) {
+        feedback += `Addressing your ${studyHabitIssues.join(", ")} would likely improve your overall performance. `;
+      }
+      
+      if (studyHabitStrengths.length > 0) {
+        feedback += `Continue with your positive habits like ${studyHabitStrengths.join(", ")}. `;
+      }
+      
+      feedback += `Consider forming or joining study groups to enhance your learning experience and knowledge retention.`;
+    } 
+    else if (score >= 60) {
+      feedback = `<strong>Average Performance:</strong> Your academic performance is currently average. Your strongest subject is ${strongestSubject}, which shows you have potential to improve. `;
+      
+      if (weakestSubject) {
+        feedback += `${weakestSubject} requires significant attention as it's bringing down your overall performance. `;
+      }
+      
+      if (studyHabitIssues.length > 0) {
+        feedback += `Your ${studyHabitIssues.join(", ")} are likely contributing to your academic challenges. Addressing these should be a priority. `;
+      }
+      
+      feedback += `Consider establishing a more structured study routine, seeking additional help from instructors, and possibly using different learning resources that might better suit your learning style.`;
+    } 
+    else {
+      feedback = `<strong>Needs Improvement:</strong> Your current academic performance requires significant improvement. `;
+      
+      if (strongestSubject) {
+        feedback += `Even in your strongest subject, ${strongestSubject}, there's substantial room for improvement. `;
+      }
+      
+      if (weakestSubject) {
+        feedback += `${weakestSubject} needs immediate attention as you're struggling most with this subject. `;
+      }
+      
+      feedback += `It's essential to address your study habits, particularly ${studyHabitIssues.join(", ")}. Consider seeking academic counseling, tutoring, or additional resources to help improve your understanding of fundamental concepts. A complete revision of your study approach and time management may be necessary.`;
     }
+    
+    return feedback;
   };
 
   return (
@@ -92,51 +233,135 @@ const EnhancedResults = () => {
         <EnhancedResultsChart />
 
         {resultData && (
-          <div className="mt-10 max-w-3xl mx-auto px-4">
-            <h2 className="text-2xl font-semibold mb-4">Personalized Recommendation</h2>
-            <p className="text-lg mb-6 px-4 py-3 bg-secondary rounded-lg">
-              {getRecommendation(score, resultData.quizData)}
-            </p>
+          <div className="mt-10 max-w-3xl mx-auto">
+            <Card className="mb-8 p-6 border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+              <CardTitle className="text-2xl font-semibold mb-4">
+                Comprehensive Analysis
+              </CardTitle>
+              <CardContent className="p-0">
+                <p 
+                  className="text-lg space-y-1" 
+                  dangerouslySetInnerHTML={{ 
+                    __html: getComprehensiveRecommendation(
+                      score, 
+                      resultData.quizData, 
+                      resultData.inputData
+                    ) 
+                  }}
+                />
+              </CardContent>
+            </Card>
 
-            <div className="mt-8">
-              <h3 className="text-xl font-medium mb-3">Subject-by-Subject Analysis</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(resultData.quizData).map(([subjectId, score]) => {
-                  const subjectName = quizData[subjectId]?.name || subjectId;
-                  const percentage = (score / 10) * 100;
-                  let color = "";
-                  let advice = "";
-                  
-                  if (percentage >= 80) {
-                    color = "bg-green-500";
-                    advice = "Excellent performance!";
-                  } else if (percentage >= 70) {
-                    color = "bg-blue-500";
-                    advice = "Good performance, but room for improvement.";
-                  } else if (percentage >= 60) {
-                    color = "bg-yellow-500";
-                    advice = "Average performance. Consider more study time.";
-                  } else {
-                    color = "bg-red-500";
-                    advice = "Needs significant improvement. Focus your study here.";
-                  }
-                  
-                  return (
-                    <div key={subjectId} className="bg-card rounded-lg p-4 border">
-                      <h4 className="font-medium">{subjectName}</h4>
-                      <div className="flex items-center mt-2">
-                        <div className="flex-1 bg-secondary h-2 rounded-full overflow-hidden">
+            <h2 className="text-2xl font-semibold mb-4">Subject-by-Subject Analysis</h2>
+            <div className="grid grid-cols-1 gap-4 mb-8">
+              {Object.entries(resultData.quizData).map(([subjectId, score]) => {
+                const recommendation = getSubjectRecommendations(subjectId, score);
+                const subjectName = quizData[subjectId]?.name || subjectId;
+                const percentage = (score / 10) * 100;
+                
+                return (
+                  <Card key={subjectId} className="overflow-hidden">
+                    <div className="p-5">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          {recommendation.icon}
+                          <h3 className="font-medium text-lg">{subjectName}</h3>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`font-semibold ${recommendation.color}`}>
+                            {recommendation.status}
+                          </span>
+                          <span className="font-medium">{percentage}%</span>
+                        </div>
+                      </div>
+                      
+                      <div className="mb-3">
+                        <div className="w-full bg-secondary h-2 rounded-full overflow-hidden">
                           <div
-                            className={`h-full ${color}`}
+                            className={`h-full ${
+                              percentage >= 80 ? "bg-green-500" : 
+                              percentage >= 70 ? "bg-blue-500" : 
+                              percentage >= 60 ? "bg-yellow-500" : "bg-red-500"
+                            }`}
                             style={{ width: `${percentage}%` }}
                           ></div>
                         </div>
-                        <span className="ml-2 font-medium">{percentage}%</span>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-2">{advice}</p>
+                      
+                      <p className="text-muted-foreground">{recommendation.advice}</p>
+                      
+                      <Separator className="my-3" />
+                      
+                      <div>
+                        <h4 className="font-medium mb-2">Recommended Resources:</h4>
+                        <ul className="list-disc list-inside space-y-1 text-sm">
+                          {recommendation.resources.map((resource, index) => (
+                            <li key={index}>{resource}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                  );
-                })}
+                  </Card>
+                );
+              })}
+            </div>
+
+            <div className="bg-muted p-5 rounded-lg mb-8">
+              <h3 className="font-medium mb-3">Study Habits Analysis</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <h4 className="text-sm font-medium mb-2">Areas of Strength</h4>
+                  <ul className="list-disc list-inside space-y-1 text-sm">
+                    {resultData.inputData.attendance >= 80 && (
+                      <li>Good attendance rate ({resultData.inputData.attendance}%)</li>
+                    )}
+                    {resultData.inputData.studyHours >= 12 && (
+                      <li>Adequate study hours ({resultData.inputData.studyHours} hours/week)</li>
+                    )}
+                    {resultData.inputData.assignmentsCompleted >= 85 && (
+                      <li>Excellent assignment completion ({resultData.inputData.assignmentsCompleted}%)</li>
+                    )}
+                    {resultData.inputData.classParticipation >= 75 && (
+                      <li>Active class participation ({resultData.inputData.classParticipation}%)</li>
+                    )}
+                    {resultData.inputData.sleepHours >= 7 && (
+                      <li>Good sleep habits ({resultData.inputData.sleepHours} hours/day)</li>
+                    )}
+                    {resultData.inputData.extracurricular >= 2 && resultData.inputData.extracurricular <= 6 && (
+                      <li>Balanced extracurricular activities ({resultData.inputData.extracurricular} hours/week)</li>
+                    )}
+                    {resultData.inputData.screenTime <= 4 && (
+                      <li>Controlled screen time ({resultData.inputData.screenTime} hours/day)</li>
+                    )}
+                  </ul>
+                </div>
+                
+                <div>
+                  <h4 className="text-sm font-medium mb-2">Areas for Improvement</h4>
+                  <ul className="list-disc list-inside space-y-1 text-sm">
+                    {resultData.inputData.attendance < 80 && (
+                      <li>Increase attendance (currently {resultData.inputData.attendance}%)</li>
+                    )}
+                    {resultData.inputData.studyHours < 12 && (
+                      <li>Dedicate more time to studying (currently {resultData.inputData.studyHours} hours/week)</li>
+                    )}
+                    {resultData.inputData.assignmentsCompleted < 85 && (
+                      <li>Complete more assignments (currently {resultData.inputData.assignmentsCompleted}%)</li>
+                    )}
+                    {resultData.inputData.classParticipation < 75 && (
+                      <li>Participate more actively in class (currently {resultData.inputData.classParticipation}%)</li>
+                    )}
+                    {resultData.inputData.sleepHours < 7 && (
+                      <li>Improve sleep habits (currently {resultData.inputData.sleepHours} hours/day)</li>
+                    )}
+                    {resultData.inputData.extracurricular > 6 && (
+                      <li>Consider reducing extracurricular commitments (currently {resultData.inputData.extracurricular} hours/week)</li>
+                    )}
+                    {resultData.inputData.screenTime > 4 && (
+                      <li>Reduce screen time (currently {resultData.inputData.screenTime} hours/day)</li>
+                    )}
+                  </ul>
+                </div>
               </div>
             </div>
 

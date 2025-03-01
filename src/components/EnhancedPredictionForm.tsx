@@ -32,27 +32,90 @@ interface EnhancedPredictionFormProps {
   quizResults: QuizResultsType;
 }
 
-// This would normally be an API call to your Python backend
+// This would normally be an API call to a Python backend with a ML model
 const mockPrediction = (data: FormDataType, quizResults: QuizResultsType) => {
   // Calculate average quiz score (out of 100)
   const quizScores = Object.values(quizResults);
   const totalQuizScore = quizScores.reduce((acc, score) => acc + score, 0);
   const averageQuizScore = (totalQuizScore / (quizScores.length * 10)) * 100;
   
-  // Simplified mock prediction calculation with quiz results
-  const weighted = 
-    data.attendance * 0.15 + 
-    data.studyHours * 0.15 + 
-    data.previousGrade * 0.2 + 
-    data.assignmentsCompleted * 0.1 + 
-    data.classParticipation * 0.05 + 
-    data.sleepHours * 0.03 - 
-    data.screenTime * 0.02 + 
-    data.extracurricular * 0.02 +
-    averageQuizScore * 0.3; // Quiz results have 30% weight
+  // Calculate subject-specific impact factors
+  const subjectPerformance = Object.values(quizResults).map(score => (score / 10) * 100);
+  const subjectVariance = calculateVariance(subjectPerformance);
   
-  // Add some randomness
-  const prediction = Math.min(100, Math.max(0, weighted + (Math.random() * 10 - 5)));
+  // Simulate a more complex model with non-linear relationships and interactions
+  // Attendance has diminishing returns after 85%
+  const attendanceEffect = data.attendance < 85 
+    ? data.attendance * 0.15 
+    : 85 * 0.15 + (data.attendance - 85) * 0.05;
+  
+  // Study hours have higher returns between 10-20 hours
+  const studyHoursEffect = data.studyHours < 10 
+    ? data.studyHours * 0.8 
+    : data.studyHours < 20 
+      ? 10 * 0.8 + (data.studyHours - 10) * 1.2 
+      : 10 * 0.8 + 10 * 1.2 + (data.studyHours - 20) * 0.5;
+  
+  // Sleep has optimal range of 7-8 hours
+  const sleepEffect = data.sleepHours < 7 
+    ? data.sleepHours * 0.5 
+    : data.sleepHours <= 8 
+      ? 7 * 0.5 + (data.sleepHours - 7) * 0.7 
+      : 7 * 0.5 + 1 * 0.7 - (data.sleepHours - 8) * 0.3;
+  
+  // Complex interaction: Screen time impact is worse if study hours are low
+  const screenTimeImpact = data.screenTime * (1.5 - (data.studyHours / 40));
+  
+  // Extracurricular has an optimal range (2-5 hours)
+  const extracurricularEffect = data.extracurricular < 2 
+    ? data.extracurricular * 0.5 
+    : data.extracurricular <= 5 
+      ? 2 * 0.5 + (data.extracurricular - 2) * 0.7 
+      : 2 * 0.5 + 3 * 0.7 - (data.extracurricular - 5) * 0.8;
+  
+  // Previous grade has a strong influence
+  const previousGradeEffect = data.previousGrade * 0.2;
+  
+  // Assignments completion with threshold effects
+  const assignmentsEffect = data.assignmentsCompleted >= 90 
+    ? 18 // above 90% is excellent
+    : data.assignmentsCompleted >= 75 
+      ? 15 
+      : data.assignmentsCompleted >= 60 
+        ? 10 
+        : data.assignmentsCompleted * 0.1;
+        
+  // Class participation with threshold effects
+  const participationEffect = data.classParticipation >= 80 
+    ? 8 // high participation is very beneficial
+    : data.classParticipation >= 60 
+      ? 6 
+      : data.classParticipation * 0.05;
+  
+  // Quiz results are the most important factor (30%)
+  const quizEffect = averageQuizScore * 0.3;
+  
+  // Subject consistency (lower variance is better)
+  const consistencyEffect = Math.max(0, 5 - (subjectVariance / 4));
+  
+  // Calculate weighted sum of all factors
+  const weightedSum = 
+    attendanceEffect + 
+    studyHoursEffect / 4 + 
+    previousGradeEffect + 
+    assignmentsEffect +
+    participationEffect +
+    sleepEffect + 
+    extracurricularEffect - 
+    screenTimeImpact +
+    quizEffect +
+    consistencyEffect;
+  
+  // Add some randomness to simulate model uncertainty
+  const noise = (Math.random() * 6) - 3; // -3 to +3
+  
+  // Ensure prediction is between 0 and 100
+  const prediction = Math.min(100, Math.max(0, weightedSum + noise));
   
   // Store prediction results in localStorage for the results page
   localStorage.setItem('predictionResult', JSON.stringify({
@@ -64,6 +127,15 @@ const mockPrediction = (data: FormDataType, quizResults: QuizResultsType) => {
   
   return prediction;
 };
+
+// Helper function to calculate variance of an array
+function calculateVariance(array: number[]): number {
+  if (array.length === 0) return 0;
+  
+  const mean = array.reduce((sum, val) => sum + val, 0) / array.length;
+  const squaredDiffs = array.map(val => Math.pow(val - mean, 2));
+  return squaredDiffs.reduce((sum, val) => sum + val, 0) / array.length;
+}
 
 const FeatureHelp = ({ children }: { children: React.ReactNode }) => (
   <TooltipProvider>
