@@ -1,8 +1,23 @@
 
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import PredictionForm from "@/components/PredictionForm";
+import { toast } from "sonner";
 
 const Predict = () => {
+  const navigate = useNavigate();
+  
+  useEffect(() => {
+    // Check if the model has been trained
+    const modelTrained = localStorage.getItem("modelTrained");
+    
+    if (!modelTrained) {
+      toast.info("Please upload a dataset and train the model first");
+      navigate("/dataset-upload");
+    }
+  }, [navigate]);
+
   return (
     <div className="min-h-screen py-24 px-4">
       <div className="container mx-auto max-w-4xl animate-fade-up">
