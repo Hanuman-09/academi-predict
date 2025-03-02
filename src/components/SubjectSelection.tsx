@@ -131,8 +131,8 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                     <Checkbox 
                       id={`subject-${subject.id}`}
                       checked={selectedSubjects.includes(subject.id)}
-                      onCheckedChange={() => toggleSubject(subject.id)}
-                      className="data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+                      // Fix: Remove the onCheckedChange handler that's causing the infinite update loop
+                      // The parent div already has an onClick handler that calls toggleSubject
                     />
                     <Label htmlFor={`subject-${subject.id}`} className="text-base cursor-pointer flex-1">
                       {subject.name}
