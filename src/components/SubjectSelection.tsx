@@ -131,7 +131,8 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                     <Checkbox 
                       id={`subject-${subject.id}`}
                       checked={selectedSubjects.includes(subject.id)}
-                      // Remove the onCheckedChange handler to prevent infinite loops
+                      // Important: Don't include onCheckedChange here as it causes infinite loops
+                      // The parent div already has an onClick handler that toggles the selection
                     />
                     <Label htmlFor={`subject-${subject.id}`} className="text-base cursor-pointer flex-1">
                       {subject.name}
