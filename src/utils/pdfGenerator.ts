@@ -334,7 +334,7 @@ export const generateResultPDF = (resultData: ResultDataType, studentInfo: { nam
   });
   
   // Footer with report generation date
-  const pageCount = doc.internal.getNumberOfPages();
+  const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     doc.setFontSize(10);

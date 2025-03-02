@@ -1,3 +1,4 @@
+
 import EnhancedResultsChart from "@/components/EnhancedResultsChart";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -25,9 +26,16 @@ type ResultDataType = {
   timestamp: string;
 };
 
+interface StudentInfoType {
+  name: string;
+  department: string;
+  collegeName: string;
+  collegeId: string;
+}
+
 const EnhancedResults = () => {
   const [resultData, setResultData] = useState<ResultDataType | null>(null);
-  const [studentInfo, setStudentInfo] = useState<{ name: string; department: string } | null>(null);
+  const [studentInfo, setStudentInfo] = useState<StudentInfoType | null>(null);
 
   useEffect(() => {
     const savedResult = localStorage.getItem("predictionResult");
