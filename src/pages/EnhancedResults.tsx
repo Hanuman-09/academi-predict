@@ -1,12 +1,13 @@
-
 import EnhancedResultsChart from "@/components/EnhancedResultsChart";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { BarChart2, RotateCcw, BookOpen, Award, AlertTriangle } from "lucide-react";
+import { BarChart2, RotateCcw, BookOpen, Award, AlertTriangle, FileDown } from "lucide-react";
 import { quizData } from "@/data/quizData";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { generateResultPDF } from "@/utils/pdfGenerator";
+import { toast } from "sonner";
 
 type ResultDataType = {
   score: string;
@@ -29,7 +30,6 @@ const EnhancedResults = () => {
   const [studentInfo, setStudentInfo] = useState<{ name: string; department: string } | null>(null);
 
   useEffect(() => {
-    // In a real app, we'd get this from a state management solution or API
     const savedResult = localStorage.getItem("predictionResult");
     const savedStudentInfo = localStorage.getItem("studentInfo");
     
@@ -44,7 +44,6 @@ const EnhancedResults = () => {
 
   const score = resultData ? parseFloat(resultData.score) : 0;
 
-  // Get personalized subject-specific recommendations
   const getSubjectRecommendations = (subjectId: string, score: number) => {
     const subjectName = quizData[subjectId]?.name || subjectId;
     const percentage = (score / 10) * 100;
@@ -101,11 +100,9 @@ const EnhancedResults = () => {
     }
   };
 
-  // Get comprehensive recommendation based on overall score
   const getComprehensiveRecommendation = (score: number, quizResults: Record<string, number> | undefined, inputData: any) => {
     if (!quizResults || !inputData) return "";
 
-    // Find weakest and strongest subjects
     let weakestSubject = "";
     let lowestScore = Infinity;
     let strongestSubject = "";
@@ -123,7 +120,6 @@ const EnhancedResults = () => {
       }
     });
 
-    // Analyze study habits
     const studyHabitIssues = [];
     if (inputData.attendance < 80) studyHabitIssues.push("low attendance");
     if (inputData.studyHours < 10) studyHabitIssues.push("insufficient study hours");
@@ -135,7 +131,6 @@ const EnhancedResults = () => {
     if (inputData.classParticipation > 75) studyHabitStrengths.push("active class participation");
     if (inputData.extracurricular > 2 && inputData.extracurricular < 8) studyHabitStrengths.push("balanced extracurricular activities");
     
-    // Building the comprehensive feedback
     let feedback = "";
     
     if (score >= 90) {
@@ -211,6 +206,21 @@ const EnhancedResults = () => {
     return feedback;
   };
 
+  const handlePrintToPDF = () => {
+    try {
+      if (!resultData || !studentInfo) {
+        toast.error("Cannot generate PDF without complete data");
+        return;
+      }
+      
+      const fileName = generateResultPDF(resultData, studentInfo);
+      toast.success(`PDF report "${fileName}" has been downloaded successfully`);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      toast.error("Failed to generate PDF report. Please try again.");
+    }
+  };
+
   return (
     <div className="min-h-screen py-24 px-4">
       <div className="container mx-auto max-w-4xl animate-fade-up">
@@ -234,6 +244,17 @@ const EnhancedResults = () => {
 
         {resultData && (
           <div className="mt-10 max-w-3xl mx-auto">
+            <div className="flex justify-end mb-4">
+              <Button 
+                onClick={handlePrintToPDF}
+                variant="outline"
+                className="flex items-center gap-2"
+              >
+                <FileDown className="h-4 w-4" />
+                Export as PDF
+              </Button>
+            </div>
+
             <Card className="mb-8 p-6 border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
               <CardTitle className="text-2xl font-semibold mb-4">
                 Comprehensive Analysis
@@ -377,7 +398,15 @@ const EnhancedResults = () => {
                 </Link>
               </Button>
               <Button
+                onClick={handlePrintToPDF}
+                className="flex items-center gap-2"
+              >
+                <FileDown className="h-4 w-4" />
+                Print Results
+              </Button>
+              <Button
                 asChild
+                variant="outline"
                 className="flex items-center gap-2"
               >
                 <Link to="/about">
