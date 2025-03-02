@@ -9,13 +9,20 @@ import EnhancedPredictionForm from "@/components/EnhancedPredictionForm";
 
 type Stage = "info" | "subjects" | "quiz" | "prediction";
 
+interface StudentInfoType {
+  name: string;
+  department: string;
+  collegeName: string;
+  collegeId: string;
+}
+
 const Predict = () => {
   const [stage, setStage] = useState<Stage>("info");
-  const [studentInfo, setStudentInfo] = useState<{ name: string; department: string } | null>(null);
+  const [studentInfo, setStudentInfo] = useState<StudentInfoType | null>(null);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [quizResults, setQuizResults] = useState<Record<string, number>>({});
   
-  const handleStudentInfoComplete = (data: { name: string; department: string }) => {
+  const handleStudentInfoComplete = (data: StudentInfoType) => {
     setStudentInfo(data);
     setStage("subjects");
   };
@@ -94,7 +101,7 @@ const Predict = () => {
         <Card className="border shadow-sm">
           <CardHeader className="text-center border-b bg-muted/30">
             <CardTitle>
-              {studentInfo && stage !== "info" ? `${studentInfo.name} - ${studentInfo.department}` : getStageTitle()}
+              {studentInfo && stage !== "info" ? `${studentInfo.name} - ${studentInfo.collegeName} (${studentInfo.department})` : getStageTitle()}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6 px-6">

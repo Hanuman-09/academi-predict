@@ -61,11 +61,13 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
   }, [searchTerm]);
 
   const toggleSubject = (subjectId: string) => {
-    if (selectedSubjects.includes(subjectId)) {
-      setSelectedSubjects(selectedSubjects.filter(id => id !== subjectId));
-    } else {
-      setSelectedSubjects([...selectedSubjects, subjectId]);
-    }
+    setSelectedSubjects(prev => {
+      if (prev.includes(subjectId)) {
+        return prev.filter(id => id !== subjectId);
+      } else {
+        return [...prev, subjectId];
+      }
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -127,12 +129,12 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                     onClick={() => toggleSubject(subject.id)}
                   >
                     <Checkbox 
-                      id={subject.id} 
+                      id={`subject-${subject.id}`}
                       checked={selectedSubjects.includes(subject.id)}
                       onCheckedChange={() => toggleSubject(subject.id)}
                       className="data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
                     />
-                    <Label htmlFor={subject.id} className="text-base cursor-pointer flex-1">
+                    <Label htmlFor={`subject-${subject.id}`} className="text-base cursor-pointer flex-1">
                       {subject.name}
                     </Label>
                   </div>
@@ -160,7 +162,10 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                       <button 
                         type="button" 
                         className="ml-1 hover:bg-white/20 rounded-full w-4 h-4 inline-flex items-center justify-center"
-                        onClick={() => toggleSubject(subjectId)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSubject(subjectId);
+                        }}
                       >
                         ×
                       </button>
