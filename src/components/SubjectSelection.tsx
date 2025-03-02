@@ -131,6 +131,7 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                     <Checkbox 
                       id={`subject-${subject.id}`}
                       checked={selectedSubjects.includes(subject.id)}
+                      // Remove the onCheckedChange handler to prevent infinite loops
                     />
                     <Label htmlFor={`subject-${subject.id}`} className="text-base cursor-pointer flex-1">
                       {subject.name}
