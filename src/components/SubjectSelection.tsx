@@ -131,9 +131,14 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                     <Checkbox 
                       id={`subject-${subject.id}`}
                       checked={selectedSubjects.includes(subject.id)}
-                      // Completely remove the onCheckedChange handler to prevent loop
+                      // No onCheckedChange event to prevent infinite loop
+                      // We're using the parent div onClick instead
                     />
-                    <Label htmlFor={`subject-${subject.id}`} className="text-base cursor-pointer flex-1">
+                    <Label 
+                      htmlFor={`subject-${subject.id}`} 
+                      className="text-base cursor-pointer flex-1"
+                      onClick={(e) => e.stopPropagation()} // Prevent double toggle when clicking label
+                    >
                       {subject.name}
                     </Label>
                   </div>
