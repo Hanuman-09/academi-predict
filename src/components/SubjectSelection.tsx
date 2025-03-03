@@ -131,8 +131,7 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                     <Checkbox 
                       id={`subject-${subject.id}`}
                       checked={selectedSubjects.includes(subject.id)}
-                      // Important: Don't include onCheckedChange here as it causes infinite loops
-                      // The parent div already has an onClick handler that toggles the selection
+                      // Completely remove the onCheckedChange handler to prevent loop
                     />
                     <Label htmlFor={`subject-${subject.id}`} className="text-base cursor-pointer flex-1">
                       {subject.name}
@@ -153,12 +152,12 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
               <div className="flex flex-wrap gap-2">
                 {selectedSubjects.map(subjectId => {
                   const subject = AVAILABLE_SUBJECTS.find(s => s.id === subjectId);
-                  return (
+                  return subject ? (
                     <div 
                       key={subjectId}
                       className="bg-primary text-white text-sm py-1 px-3 rounded-full flex items-center gap-1"
                     >
-                      {subject?.name}
+                      {subject.name}
                       <button 
                         type="button" 
                         className="ml-1 hover:bg-white/20 rounded-full w-4 h-4 inline-flex items-center justify-center"
@@ -170,7 +169,7 @@ const SubjectSelection = ({ onComplete }: SubjectSelectionProps) => {
                         ×
                       </button>
                     </div>
-                  );
+                  ) : null;
                 })}
               </div>
             </div>
