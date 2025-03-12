@@ -11,6 +11,9 @@ import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import FullScreenQuiz from "./FullScreenQuiz";
+import WrittenQuestion from "./WrittenQuestion";
+import { useNavigate } from "react-router-dom";
 
 interface QuizComponentProps {
   subjects: string[];
@@ -22,17 +25,23 @@ type Question = {
   question: string;
   options: string[];
   correctAnswer: string;
+  type?: "multiple-choice" | "written";
+  minWords?: number;
+  maxWords?: number;
 };
 
 const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
+  const navigate = useNavigate();
   const [currentSubjectIndex, setCurrentSubjectIndex] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState("");
+  const [writtenAnswers, setWrittenAnswers] = useState<Record<string, string>>({});
   const [subjectScores, setSubjectScores] = useState<Record<string, number>>({});
   const [currentQuestions, setCurrentQuestions] = useState<Question[]>([]);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [answeredQuestions, setAnsweredQuestions] = useState<Set<string>>(new Set());
+  const [quizTerminated, setQuizTerminated] = useState(false);
   
   const currentSubjectId = subjects[currentSubjectIndex];
   const currentSubjectName = quizData[currentSubjectId]?.name || "Unknown Subject";
@@ -45,7 +54,21 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
       const shuffledQuestions = [...quizData[currentSubjectId].questions]
         .sort(() => Math.random() - 0.5);
       
-      setCurrentQuestions(shuffledQuestions);
+      // Add written question type to some questions (if not already specified)
+      const enhancedQuestions = shuffledQuestions.map((q, index) => {
+        if (q.type === undefined) {
+          // Make approximately 20% of questions written-answer type
+          return {
+            ...q,
+            type: index % 5 === 0 ? "written" : "multiple-choice",
+            minWords: 30,
+            maxWords: 100
+          };
+        }
+        return q;
+      });
+      
+      setCurrentQuestions(enhancedQuestions);
       setCurrentQuestionIndex(0);
       setSelectedAnswer("");
       setShowFeedback(false);
@@ -78,6 +101,30 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
     setShowFeedback(true);
   };
 
+  const handleWrittenAnswerComplete = (questionId: string, answer: string) => {
+    // Store the written answer
+    setWrittenAnswers(prev => ({
+      ...prev,
+      [questionId]: answer
+    }));
+    
+    // Mark this question as answered
+    setAnsweredQuestions(prev => new Set([...prev, questionId]));
+    
+    // For written answers, we grant half a point automatically
+    // A real system would analyze the content for correctness
+    const currentScore = subjectScores[currentSubjectId] || 0;
+    setSubjectScores({
+      ...subjectScores,
+      [currentSubjectId]: currentScore + 0.5
+    });
+    
+    // Wait a moment before moving to next question
+    setTimeout(() => {
+      moveToNextQuestion();
+    }, 1500);
+  };
+
   const moveToNextQuestion = () => {
     setShowFeedback(false);
     setSelectedAnswer("");
@@ -95,9 +142,48 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
       toast.success("Quiz completed! Proceeding to performance prediction.");
       // Store quiz results in localStorage
       localStorage.setItem("quizResults", JSON.stringify(subjectScores));
+      
+      // Store student info for history
+      const studentInfoJson = localStorage.getItem("studentInfo");
+      if (studentInfoJson) {
+        localStorage.setItem("studentInfo", studentInfoJson);
+      }
+      
       onComplete(subjectScores);
     }
   };
+
+  const handleQuizExit = () => {
+    setQuizTerminated(true);
+    toast.error("Quiz terminated due to exiting fullscreen mode. Please retry from the beginning.");
+    
+    // Navigate back to prediction page after a delay
+    setTimeout(() => {
+      navigate("/predict");
+    }, 3000);
+  };
+
+  if (quizTerminated) {
+    return (
+      <Card className="shadow-md border-red-200 bg-red-50">
+        <CardHeader className="text-center">
+          <CardTitle className="text-red-600">Quiz Terminated</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center">
+          <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
+          <p className="mb-4">
+            Your quiz has been terminated because you exited fullscreen mode multiple times.
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Please return to the prediction page to start again.
+          </p>
+          <Button onClick={() => navigate("/predict")}>
+            Return to Prediction Page
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (!currentQuestion) {
     return <div className="text-center">Loading questions...</div>;
@@ -124,140 +210,155 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
     return `${currentScore}/${questionsAnswered}`;
   };
 
+  // Render the quiz inside a fullscreen container
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center">
-            <Badge variant="outline" className="font-normal">
-              Subject {currentSubjectIndex + 1}/{subjects.length}
-            </Badge>
-            <span className="text-sm font-medium ml-2">
-              {currentSubjectName}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="font-normal">
-              Score: {getCurrentScore()}
-            </Badge>
-            <Badge variant="outline" className="font-normal">
-              Q {currentQuestionIndex + 1}/{totalQuestions}
-            </Badge>
-          </div>
-        </div>
-        <Progress value={progressPercentage} className={`h-2 ${getProgressColor()}`} />
-      </div>
-
-      <Card className="shadow-sm border">
-        <CardHeader className="pb-2 bg-muted/30">
-          <CardTitle className="text-lg">{currentQuestion.question}</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <RadioGroup value={selectedAnswer} onValueChange={setSelectedAnswer} className="space-y-3">
-            {currentQuestion.options.map((option, index) => {
-              const isSelected = selectedAnswer === option;
-              const isCorrectOption = option === currentQuestion.correctAnswer;
-              
-              let optionClass = "border p-3 rounded-md transition-all";
-              if (showFeedback) {
-                if (isCorrectOption) {
-                  optionClass += " bg-green-50 border-green-300";
-                } else if (isSelected && !isCorrectOption) {
-                  optionClass += " bg-red-50 border-red-300";
-                }
-              } else if (isSelected) {
-                optionClass += " bg-secondary border-primary/30";
-              } else {
-                optionClass += " hover:bg-muted";
-              }
-              
-              return (
-                <div key={index} className={optionClass}>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem 
-                      value={option} 
-                      id={`option-${index}`} 
-                      disabled={showFeedback}
-                    />
-                    <Label htmlFor={`option-${index}`} className="text-base cursor-pointer flex-1">
-                      {option}
-                    </Label>
-                    {showFeedback && isCorrectOption && (
-                      <Check className="h-5 w-5 text-green-500" />
-                    )}
-                    {showFeedback && isSelected && !isCorrectOption && (
-                      <X className="h-5 w-5 text-red-500" />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </RadioGroup>
-        </CardContent>
-        <CardFooter className="flex justify-between pt-2 border-t">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <AlertCircle className="h-4 w-4 mr-1" />
-                  <span>{answeredQuestions.size} of {subjects.length * 10} questions answered</span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>You need to answer all questions to complete the assessment</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          
-          {!showFeedback ? (
-            <Button 
-              onClick={checkAnswer} 
-              className="px-6"
-              disabled={!selectedAnswer}
-            >
-              Check Answer
-            </Button>
-          ) : (
-            <Button 
-              onClick={moveToNextQuestion} 
-              className="px-6 flex items-center gap-2"
-            >
-              {currentQuestionIndex < totalQuestions - 1 ? "Next Question" : 
-                currentSubjectIndex < subjects.length - 1 ? "Next Subject" : "Complete Quiz"}
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
-
-      {showFeedback && (
-        <Card className={isCorrect ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}>
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-start gap-3">
-              {isCorrect ? (
-                <div className="rounded-full bg-green-100 p-2">
-                  <Check className="h-5 w-5 text-green-600" />
-                </div>
-              ) : (
-                <div className="rounded-full bg-red-100 p-2">
-                  <X className="h-5 w-5 text-red-600" />
-                </div>
-              )}
-              <div>
-                <p className="font-medium">
-                  {isCorrect ? "Correct answer!" : "Incorrect answer"}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {isCorrect 
-                    ? "Well done! You've answered correctly." 
-                    : `The correct answer is "${currentQuestion.correctAnswer}".`}
-                </p>
-              </div>
+    <FullScreenQuiz onExitQuiz={handleQuizExit}>
+      <div className="space-y-6 max-w-4xl mx-auto p-4">
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center">
+              <Badge variant="outline" className="font-normal">
+                Subject {currentSubjectIndex + 1}/{subjects.length}
+              </Badge>
+              <span className="text-sm font-medium ml-2">
+                {currentSubjectName}
+              </span>
             </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="font-normal">
+                Score: {getCurrentScore()}
+              </Badge>
+              <Badge variant="outline" className="font-normal">
+                Q {currentQuestionIndex + 1}/{totalQuestions}
+              </Badge>
+            </div>
+          </div>
+          <Progress value={progressPercentage} className={`h-2 ${getProgressColor()}`} />
+        </div>
+
+        {currentQuestion.type === "written" ? (
+          <WrittenQuestion 
+            id={currentQuestion.id}
+            question={currentQuestion.question}
+            minWords={currentQuestion.minWords || 30}
+            maxWords={currentQuestion.maxWords || 100}
+            onComplete={handleWrittenAnswerComplete}
+          />
+        ) : (
+          <>
+            <Card className="shadow-sm border">
+              <CardHeader className="pb-2 bg-muted/30">
+                <CardTitle className="text-lg">{currentQuestion.question}</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <RadioGroup value={selectedAnswer} onValueChange={setSelectedAnswer} className="space-y-3">
+                  {currentQuestion.options.map((option, index) => {
+                    const isSelected = selectedAnswer === option;
+                    const isCorrectOption = option === currentQuestion.correctAnswer;
+                    
+                    let optionClass = "border p-3 rounded-md transition-all";
+                    if (showFeedback) {
+                      if (isCorrectOption) {
+                        optionClass += " bg-green-50 border-green-300";
+                      } else if (isSelected && !isCorrectOption) {
+                        optionClass += " bg-red-50 border-red-300";
+                      }
+                    } else if (isSelected) {
+                      optionClass += " bg-secondary border-primary/30";
+                    } else {
+                      optionClass += " hover:bg-muted";
+                    }
+                    
+                    return (
+                      <div key={index} className={optionClass}>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem 
+                            value={option} 
+                            id={`option-${index}`} 
+                            disabled={showFeedback}
+                          />
+                          <Label htmlFor={`option-${index}`} className="text-base cursor-pointer flex-1">
+                            {option}
+                          </Label>
+                          {showFeedback && isCorrectOption && (
+                            <Check className="h-5 w-5 text-green-500" />
+                          )}
+                          {showFeedback && isSelected && !isCorrectOption && (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </RadioGroup>
+              </CardContent>
+              <CardFooter className="flex justify-between pt-2 border-t">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="flex items-center text-sm text-muted-foreground">
+                        <AlertCircle className="h-4 w-4 mr-1" />
+                        <span>{answeredQuestions.size} of {subjects.length * 10} questions answered</span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>You need to answer all questions to complete the assessment</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+                
+                {!showFeedback ? (
+                  <Button 
+                    onClick={checkAnswer} 
+                    className="px-6"
+                    disabled={!selectedAnswer}
+                  >
+                    Check Answer
+                  </Button>
+                ) : (
+                  <Button 
+                    onClick={moveToNextQuestion} 
+                    className="px-6 flex items-center gap-2"
+                  >
+                    {currentQuestionIndex < totalQuestions - 1 ? "Next Question" : 
+                      currentSubjectIndex < subjects.length - 1 ? "Next Subject" : "Complete Quiz"}
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                )}
+              </CardFooter>
+            </Card>
+
+            {showFeedback && (
+              <Card className={isCorrect ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}>
+                <CardContent className="pt-4 pb-4">
+                  <div className="flex items-start gap-3">
+                    {isCorrect ? (
+                      <div className="rounded-full bg-green-100 p-2">
+                        <Check className="h-5 w-5 text-green-600" />
+                      </div>
+                    ) : (
+                      <div className="rounded-full bg-red-100 p-2">
+                        <X className="h-5 w-5 text-red-600" />
+                      </div>
+                    )}
+                    <div>
+                      <p className="font-medium">
+                        {isCorrect ? "Correct answer!" : "Incorrect answer"}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {isCorrect 
+                          ? "Well done! You've answered correctly." 
+                          : `The correct answer is "${currentQuestion.correctAnswer}".`}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </>
+        )}
+      </div>
+    </FullScreenQuiz>
   );
 };
 

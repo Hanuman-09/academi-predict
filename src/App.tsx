@@ -11,6 +11,7 @@ import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 import DatasetUpload from "./pages/DatasetUpload";
+import History from "./pages/History";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/dataset-upload" element={<DatasetUpload />} />
           <Route path="/predict" element={<Predict />} />
           <Route path="/results" element={<EnhancedResults />} />
+          <Route path="/history" element={<History />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { GraduationCap, LineChart, BarChart4, Info } from "lucide-react";
+import { GraduationCap, LineChart, BarChart4, Info, History } from "lucide-react";
 
 const Navbar = () => {
   const location = useLocation();
@@ -50,6 +50,9 @@ const Navbar = () => {
           </NavLink>
           <NavLink href="/results" active={isActive("/results")}>
             Results
+          </NavLink>
+          <NavLink href="/history" active={isActive("/history")}>
+            History
           </NavLink>
           <NavLink href="/about" active={isActive("/about")}>
             About
@@ -144,6 +147,9 @@ const MobileNav = () => {
             </MobileNavLink>
             <MobileNavLink href="/results" icon={<BarChart4 className="h-4 w-4" />}>
               Results
+            </MobileNavLink>
+            <MobileNavLink href="/history" icon={<History className="h-4 w-4" />}>
+              History
             </MobileNavLink>
             <MobileNavLink href="/about" icon={<Info className="h-4 w-4" />}>
               About
