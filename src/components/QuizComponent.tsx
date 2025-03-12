@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -60,12 +59,12 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
           // Make approximately 20% of questions written-answer type
           return {
             ...q,
-            type: index % 5 === 0 ? "written" : "multiple-choice",
+            type: index % 5 === 0 ? "written" as const : "multiple-choice" as const,
             minWords: 30,
             maxWords: 100
           };
         }
-        return q;
+        return q as Question;
       });
       
       setCurrentQuestions(enhancedQuestions);
