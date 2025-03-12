@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { GraduationCap, LineChart, BarChart4, Info, History } from "lucide-react";
+import { GraduationCap, LineChart, BarChart4, Info, History, Star } from "lucide-react";
 
 const Navbar = () => {
   const location = useLocation();
@@ -31,17 +31,19 @@ const Navbar = () => {
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-md",
         scrolled 
-          ? "bg-background/80 border-b shadow-sm py-3" 
+          ? "bg-background/90 border-b shadow-sm py-3" 
           : "bg-transparent py-4"
       )}
     >
       <div className="container flex items-center justify-between">
         <Link to="/" className="flex items-center space-x-2">
-          <GraduationCap className="h-8 w-8 text-primary" />
-          <span className="text-xl font-medium">AcademiPredict</span>
+          <div className="bg-primary rounded-lg p-1.5 text-primary-foreground">
+            <GraduationCap className="h-6 w-6" />
+          </div>
+          <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">AcademiPredict</span>
         </Link>
         
-        <div className="hidden md:flex items-center space-x-8">
+        <div className="hidden md:flex items-center space-x-10">
           <NavLink href="/" active={isActive("/")}>
             Home
           </NavLink>
@@ -80,9 +82,9 @@ const NavLink = ({
     <Link
       to={href}
       className={cn(
-        "relative inline-block transition-colors duration-300 hover:text-primary",
+        "relative inline-block transition-colors duration-300 hover:text-primary font-medium",
         active 
-          ? "text-primary font-medium" 
+          ? "text-primary" 
           : "text-foreground/80"
       )}
     >

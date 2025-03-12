@@ -1,7 +1,7 @@
 
 import { useState, useEffect, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Maximize, Minimize } from "lucide-react";
+import { AlertTriangle, Maximize } from "lucide-react";
 import { toast } from "sonner";
 import { 
   AlertDialog,
@@ -81,13 +81,6 @@ const FullScreenQuiz = ({ children, onExitQuiz }: FullScreenQuizProps) => {
     };
   }, [exitAttempted, exitCount, onExitQuiz]);
 
-  const handleExitFullscreen = () => {
-    setExitAttempted(true);
-    document.exitFullscreen().catch(error => {
-      console.error("Error exiting fullscreen:", error);
-    });
-  };
-
   const handleEnterFullscreen = () => {
     document.documentElement.requestFullscreen().catch(error => {
       console.error("Error requesting fullscreen:", error);
@@ -107,35 +100,28 @@ const FullScreenQuiz = ({ children, onExitQuiz }: FullScreenQuizProps) => {
   };
 
   return (
-    <div className="relative min-h-screen bg-background">
-      {/* Fullscreen controls */}
-      <div className="absolute top-4 right-4 z-10">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={isFullScreen ? handleExitFullscreen : handleEnterFullscreen}
-          className="flex items-center gap-1"
-        >
-          {isFullScreen ? (
-            <>
-              <Minimize className="h-4 w-4" />
-              <span className="hidden sm:inline">Exit Fullscreen</span>
-            </>
-          ) : (
-            <>
-              <Maximize className="h-4 w-4" />
-              <span className="hidden sm:inline">Enter Fullscreen</span>
-            </>
-          )}
-        </Button>
-      </div>
+    <div className="relative min-h-screen bg-gradient-to-b from-background to-slate-50/50">
+      {/* Fullscreen controls - Only show enter fullscreen button, not exit */}
+      {!isFullScreen && (
+        <div className="absolute top-4 right-4 z-10">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleEnterFullscreen}
+            className="flex items-center gap-1 bg-primary/10 hover:bg-primary/20 border-primary/20"
+          >
+            <Maximize className="h-4 w-4" />
+            <span className="hidden sm:inline">Enter Fullscreen</span>
+          </Button>
+        </div>
+      )}
 
       {/* Warning banner when not in fullscreen */}
       {!isFullScreen && !exitAttempted && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+        <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-4 shadow-sm">
           <div className="flex items-center">
-            <AlertTriangle className="h-5 w-5 text-yellow-500 mr-2" />
-            <p className="text-sm text-yellow-700">
+            <AlertTriangle className="h-5 w-5 text-amber-500 mr-2" />
+            <p className="text-sm text-amber-700">
               Please enter fullscreen mode to continue with your assessment. 
               Exiting fullscreen mode multiple times may result in termination of your assessment.
             </p>
@@ -150,9 +136,9 @@ const FullScreenQuiz = ({ children, onExitQuiz }: FullScreenQuizProps) => {
 
       {/* Exit warning dialog */}
       <AlertDialog open={exitWarningOpen} onOpenChange={setExitWarningOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="border-amber-200 bg-gradient-to-b from-white to-amber-50/50">
           <AlertDialogHeader>
-            <AlertDialogTitle>Warning: Fullscreen Exited</AlertDialogTitle>
+            <AlertDialogTitle className="text-amber-700">Warning: Fullscreen Exited</AlertDialogTitle>
             <AlertDialogDescription>
               You have exited fullscreen mode. This is against the assessment rules.
               <br /><br />
@@ -162,8 +148,8 @@ const FullScreenQuiz = ({ children, onExitQuiz }: FullScreenQuizProps) => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={handleExitAssessment}>Exit Assessment</AlertDialogCancel>
-            <AlertDialogAction onClick={handleContinueAssessment}>Return to Fullscreen</AlertDialogAction>
+            <AlertDialogCancel onClick={handleExitAssessment} className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">Exit Assessment</AlertDialogCancel>
+            <AlertDialogAction onClick={handleContinueAssessment} className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80">Return to Fullscreen</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

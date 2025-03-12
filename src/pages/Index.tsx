@@ -1,6 +1,6 @@
 
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, CheckCircle, Clock, Sparkles, BarChart, Star, BookCheck } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle, Clock, Sparkles, BarChart, Star, BookCheck, Award, Crown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
@@ -14,15 +14,15 @@ const Index = () => {
           className="absolute inset-0 bg-cover bg-center"
           style={{ 
             backgroundImage: "url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80')",
-            filter: "brightness(0.7)"
+            filter: "brightness(0.6)"
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/30" />
         
         <div className="container max-w-4xl mx-auto relative z-10 px-4 py-20">
           <div className="text-left space-y-6 animate-fade-up">
-            <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/80 text-white backdrop-blur-sm mb-4">
-              <Sparkles className="h-4 w-4 mr-1" />
+            <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/90 text-white backdrop-blur-sm mb-4">
+              <Crown className="h-4 w-4 mr-1" />
               <span>Advanced Student Analysis</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white">
@@ -36,7 +36,7 @@ const Index = () => {
               <Button
                 asChild
                 size="lg"
-                className="px-8 py-6 text-lg transition-transform hover:scale-105 shadow-lg"
+                className="px-8 py-6 text-lg transition-transform hover:scale-105 shadow-lg bg-gradient-to-r from-primary to-primary/80"
               >
                 <Link to="/predict">
                   Start Assessment
@@ -47,7 +47,7 @@ const Index = () => {
                 asChild
                 variant="outline"
                 size="lg"
-                className="px-8 py-6 text-lg bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20 hover:text-white"
+                className="px-8 py-6 text-lg bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 hover:text-white"
               >
                 <Link to="/about">Learn How It Works</Link>
               </Button>
@@ -60,7 +60,8 @@ const Index = () => {
       <section className="py-20 bg-gradient-to-b from-white to-slate-50">
         <div className="container">
           <div className="text-center mb-16 animate-fade-up">
-            <h2 className="text-3xl font-bold">How It Works</h2>
+            <h2 className="text-3xl font-bold text-slate-800">How It Works</h2>
+            <div className="w-20 h-1 bg-primary mx-auto my-4 rounded-full"></div>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
               Our comprehensive assessment process analyzes your knowledge and habits
               to provide accurate predictions and personalized recommendations.
@@ -113,7 +114,8 @@ const Index = () => {
       <section className="py-16 bg-slate-50">
         <div className="container">
           <div className="text-center mb-16 animate-fade-up">
-            <h2 className="text-3xl font-bold">Key Features</h2>
+            <h2 className="text-3xl font-bold text-slate-800">Key Features</h2>
+            <div className="w-20 h-1 bg-primary mx-auto my-4 rounded-full"></div>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
               Our prediction system provides comprehensive analysis and actionable insights 
               to help you improve your academic performance.
@@ -132,7 +134,7 @@ const Index = () => {
               description="Get detailed feedback and recommendations for each of your selected subjects."
             />
             <FeatureCard
-              icon={<CheckCircle className="h-8 w-8 text-primary" />}
+              icon={<Award className="h-8 w-8 text-primary" />}
               title="Actionable Recommendations"
               description="Receive personalized strategies to improve your academic performance based on your results."
             />
@@ -146,7 +148,7 @@ const Index = () => {
           <Card className="border-none shadow-xl overflow-hidden">
             <CardContent className="p-0">
               <div className="grid grid-cols-1 md:grid-cols-2">
-                <div className="bg-gradient-to-br from-primary to-primary-foreground/90 p-8 md:p-12 text-white">
+                <div className="bg-gradient-to-br from-primary to-primary/80 p-8 md:p-12 text-white">
                   <h2 className="text-2xl md:text-3xl font-bold mb-4">Ready to Improve Your Academic Performance?</h2>
                   <p className="mb-6 text-white/90">
                     Take the first step towards better grades with our comprehensive assessment and personalized recommendations.
@@ -155,7 +157,7 @@ const Index = () => {
                     asChild 
                     variant="secondary" 
                     size="lg" 
-                    className="bg-white text-primary hover:bg-white/90"
+                    className="bg-white text-primary hover:bg-white/90 transition-transform hover:scale-105"
                   >
                     <Link to="/predict">
                       Start Now
@@ -194,7 +196,7 @@ const ProcessStep = ({ icon, title, description, step, position }: ProcessStepPr
           {step}
         </div>
       </div>
-      <div className="md:max-w-xs bg-white p-6 rounded-xl shadow-sm border border-slate-100 transition-all hover:shadow-md">
+      <div className="md:max-w-xs bg-white p-6 rounded-xl shadow-md border border-slate-100 transition-all hover:shadow-lg hover:-translate-y-1">
         <div className="flex items-center mb-4 gap-3">
           <div className="rounded-full bg-primary/10 p-3 flex-shrink-0">
             {icon}
@@ -216,7 +218,7 @@ interface FeatureCardProps {
 
 const FeatureCard = ({ icon, title, description }: FeatureCardProps) => {
   return (
-    <div className="flex flex-col items-center text-center animate-fade-up bg-white p-6 rounded-xl shadow-sm transition-all hover:shadow-md border border-slate-100">
+    <div className="flex flex-col items-center text-center animate-fade-up bg-white p-6 rounded-xl shadow-md transition-all hover:shadow-lg hover:-translate-y-1 border border-slate-100">
       <div className="bg-primary/10 p-4 rounded-full mb-4">{icon}</div>
       <h3 className="text-xl font-semibold mb-2">{title}</h3>
       <p className="text-muted-foreground">{description}</p>
