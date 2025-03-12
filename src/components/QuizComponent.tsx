@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -50,21 +51,24 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
   useEffect(() => {
     if (currentSubjectId && quizData[currentSubjectId]) {
       // Shuffle questions to get different ones each time
-      const shuffledQuestions = [...quizData[currentSubjectId].questions]
-        .sort(() => Math.random() - 0.5);
+      const allQuestions = [...quizData[currentSubjectId].questions];
+      const shuffledQuestions = allQuestions.sort(() => Math.random() - 0.5);
       
-      // Add written question type to some questions (if not already specified)
+      // Add written question type to exactly 2 questions
       const enhancedQuestions = shuffledQuestions.map((q, index) => {
-        if (q.type === undefined) {
-          // Make approximately 20% of questions written-answer type
+        // Mark only questions at index 3 and 7 as written questions (to get exactly 2)
+        if (index === 3 || index === 7) {
           return {
             ...q,
-            type: index % 5 === 0 ? "written" as const : "multiple-choice" as const,
-            minWords: 30,
-            maxWords: 100
+            type: "written" as const,
+            minWords: 15, // For 3-4 lines (shorter answers)
+            maxWords: 40  // For 3-4 lines (shorter answers)
           };
         }
-        return q as Question;
+        return {
+          ...q,
+          type: "multiple-choice" as const
+        };
       });
       
       setCurrentQuestions(enhancedQuestions);
@@ -239,8 +243,8 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
           <WrittenQuestion 
             id={currentQuestion.id}
             question={currentQuestion.question}
-            minWords={currentQuestion.minWords || 30}
-            maxWords={currentQuestion.maxWords || 100}
+            minWords={currentQuestion.minWords || 15}
+            maxWords={currentQuestion.maxWords || 40}
             onComplete={handleWrittenAnswerComplete}
           />
         ) : (

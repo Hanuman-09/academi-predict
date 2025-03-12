@@ -55,7 +55,7 @@ const WrittenQuestion = ({ id, question, minWords, maxWords, onComplete }: Writt
             <div className="flex items-center gap-1">
               <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-muted-foreground">
-                Write {minWords}-{maxWords} words
+                Write {minWords}-{maxWords} words (approx. 3-4 lines)
               </span>
             </div>
             <span className={getWordCountColor()}>
@@ -67,7 +67,7 @@ const WrittenQuestion = ({ id, question, minWords, maxWords, onComplete }: Writt
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Type your answer here..."
-            className="min-h-[150px] resize-none"
+            className="min-h-[100px] resize-none"
             disabled={isSubmitted}
           />
           
@@ -89,11 +89,11 @@ const WrittenQuestion = ({ id, question, minWords, maxWords, onComplete }: Writt
             <TooltipTrigger asChild>
               <div className="flex items-center text-sm text-muted-foreground">
                 <HelpCircle className="h-4 w-4 mr-1" />
-                <span>Your answer will be analyzed for relevant content</span>
+                <span>Write a brief answer covering key points</span>
               </div>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Write a comprehensive answer including key concepts and examples</p>
+              <p>A short, concise answer is all that's needed (3-4 lines)</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
