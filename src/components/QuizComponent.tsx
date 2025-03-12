@@ -20,15 +20,23 @@ interface QuizComponentProps {
   onComplete: (results: Record<string, number>) => void;
 }
 
-type Question = {
+type MultipleChoiceQuestion = {
   id: string;
   question: string;
   options: string[];
   correctAnswer: string;
-  type?: "multiple-choice" | "written";
-  minWords?: number;
-  maxWords?: number;
+  type: "multiple-choice";
 };
+
+type WrittenQuestionType = {
+  id: string;
+  question: string;
+  type: "written";
+  minWords: number;
+  maxWords: number;
+};
+
+type Question = MultipleChoiceQuestion | WrittenQuestionType;
 
 const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
   const navigate = useNavigate();
@@ -50,28 +58,64 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
   
   useEffect(() => {
     if (currentSubjectId && quizData[currentSubjectId]) {
-      // Shuffle questions to get different ones each time
-      const allQuestions = [...quizData[currentSubjectId].questions];
-      const shuffledQuestions = allQuestions.sort(() => Math.random() - 0.5);
+      // Get multiple choice questions
+      const multipleChoiceQuestions = quizData[currentSubjectId].questions.map(q => ({
+        ...q,
+        type: "multiple-choice" as const
+      }));
       
-      // Add written question type to exactly 2 questions
-      const enhancedQuestions = shuffledQuestions.map((q, index) => {
-        // Mark only questions at index 3 and 7 as written questions (to get exactly 2)
-        if (index === 3 || index === 7) {
-          return {
-            ...q,
-            type: "written" as const,
-            minWords: 15, // For 3-4 lines (shorter answers)
-            maxWords: 40  // For 3-4 lines (shorter answers)
-          };
-        }
-        return {
-          ...q,
-          type: "multiple-choice" as const
-        };
+      // Get written questions or use empty array if none defined
+      const writtenQuestionsData = quizData[currentSubjectId].writtenQuestions || [];
+      
+      // Convert written questions to proper format
+      const writtenQuestions: WrittenQuestionType[] = writtenQuestionsData.map(q => ({
+        ...q,
+        type: "written" as const,
+        minWords: 15, // For 3-4 lines (shorter answers)
+        maxWords: 40   // For 3-4 lines (shorter answers)
+      }));
+      
+      // Combine and shuffle all questions
+      const allQuestions: Question[] = [...multipleChoiceQuestions, ...writtenQuestions];
+      
+      // Make sure written questions are evenly distributed
+      // We'll place the first written question after 3 MCQs and the second after 7 MCQs
+      const sortedQuestions = allQuestions.sort((a, b) => {
+        if (a.type === "written" && b.type === "multiple-choice") return 1;
+        if (a.type === "multiple-choice" && b.type === "written") return -1;
+        return 0;
       });
       
-      setCurrentQuestions(enhancedQuestions);
+      // Move written questions to specific positions
+      const finalQuestions: Question[] = [...sortedQuestions];
+      if (writtenQuestions.length > 0) {
+        // Find indexes of written questions
+        const writtenIndexes = finalQuestions
+          .map((q, i) => q.type === "written" ? i : -1)
+          .filter(i => i !== -1);
+        
+        // If we have at least one written question, move it after 3 MCQs
+        if (writtenIndexes.length > 0) {
+          const question = finalQuestions.splice(writtenIndexes[0], 1)[0];
+          finalQuestions.splice(3, 0, question);
+        }
+        
+        // If we have a second written question, move it after 7 MCQs
+        if (writtenIndexes.length > 1) {
+          // Need to recalculate index because we moved a question
+          const newWrittenIndexes = finalQuestions
+            .map((q, i) => q.type === "written" && i !== 3 ? i : -1)
+            .filter(i => i !== -1);
+          
+          if (newWrittenIndexes.length > 0) {
+            const question = finalQuestions.splice(newWrittenIndexes[0], 1)[0];
+            const insertPosition = Math.min(7, finalQuestions.length);
+            finalQuestions.splice(insertPosition, 0, question);
+          }
+        }
+      }
+      
+      setCurrentQuestions(finalQuestions);
       setCurrentQuestionIndex(0);
       setSelectedAnswer("");
       setShowFeedback(false);
@@ -88,7 +132,7 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
     setAnsweredQuestions(prev => new Set([...prev, currentQuestion.id]));
     
     // Check if answer is correct
-    const correct = selectedAnswer === currentQuestion.correctAnswer;
+    const correct = selectedAnswer === (currentQuestion as MultipleChoiceQuestion).correctAnswer;
     setIsCorrect(correct);
     
     // Update score if answer is correct
@@ -243,8 +287,8 @@ const QuizComponent = ({ subjects, onComplete }: QuizComponentProps) => {
           <WrittenQuestion 
             id={currentQuestion.id}
             question={currentQuestion.question}
-            minWords={currentQuestion.minWords || 15}
-            maxWords={currentQuestion.maxWords || 40}
+            minWords={currentQuestion.minWords}
+            maxWords={currentQuestion.maxWords}
             onComplete={handleWrittenAnswerComplete}
           />
         ) : (

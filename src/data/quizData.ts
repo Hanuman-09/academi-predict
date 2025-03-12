@@ -6,6 +6,10 @@ export const quizData: Record<string, {
     options: string[];
     correctAnswer: string;
   }>;
+  writtenQuestions?: Array<{
+    id: string;
+    question: string;
+  }>;
 }> = {
   "ds": {
     name: "Data Structures",
@@ -69,6 +73,16 @@ export const quizData: Record<string, {
         question: "What is the time complexity of heapify operation?",
         options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
         correctAnswer: "O(log n)"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "ds_written1",
+        question: "Explain how a hash table works and what strategies can be used to handle collisions."
+      },
+      {
+        id: "ds_written2",
+        question: "Compare and contrast the time complexity and use cases of Quick Sort and Merge Sort algorithms."
       }
     ]
   },
@@ -135,6 +149,16 @@ export const quizData: Record<string, {
         options: ["When data is successfully written to cache", "When requested data is found in cache", "When cache memory is full", "When cache needs to be refreshed"],
         correctAnswer: "When requested data is found in cache"
       }
+    ],
+    writtenQuestions: [
+      {
+        id: "csa_written1",
+        question: "Explain the concept of pipelining in CPU design and how it improves performance."
+      },
+      {
+        id: "csa_written2",
+        question: "Describe the memory hierarchy in modern computer systems and why it's important."
+      }
     ]
   },
   "cn": {
@@ -199,6 +223,16 @@ export const quizData: Record<string, {
         question: "Which of the following is the fastest transmission media?",
         options: ["Coaxial cable", "Twisted pair cable", "Fiber optic cable", "Wireless"],
         correctAnswer: "Fiber optic cable"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "cn_written1",
+        question: "Explain the difference between TCP and UDP protocols and when you would use each one."
+      },
+      {
+        id: "cn_written2",
+        question: "Describe how the DNS system works and its importance in the functioning of the internet."
       }
     ]
   },
@@ -265,6 +299,16 @@ export const quizData: Record<string, {
         options: ["Two-phase locking", "UNDO logging", "Timestamp ordering", "All of the above"],
         correctAnswer: "All of the above"
       }
+    ],
+    writtenQuestions: [
+      {
+        id: "dbms_written1",
+        question: "Explain the concept of database normalization and why it's important."
+      },
+      {
+        id: "dbms_written2",
+        question: "Describe the ACID properties in database transactions and their significance."
+      }
     ]
   },
   "daa": {
@@ -329,6 +373,16 @@ export const quizData: Record<string, {
         question: "The Master Theorem is used for solving which type of recurrences?",
         options: ["Linear recurrences", "Divide-and-conquer recurrences", "Dynamic programming recurrences", "All recurrences"],
         correctAnswer: "Divide-and-conquer recurrences"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "daa_written1",
+        question: "Explain the divide and conquer paradigm and give an example of an algorithm that uses it."
+      },
+      {
+        id: "daa_written2",
+        question: "Describe how dynamic programming works and when it's appropriate to use it."
       }
     ]
   },
@@ -395,6 +449,16 @@ export const quizData: Record<string, {
         options: ["F(n) = F(n-1) * F(n-2)", "F(n) = F(n-1) + F(n-2)", "F(n) = 2*F(n-1)", "F(n) = F(n-1) - F(n-2)"],
         correctAnswer: "F(n) = F(n-1) + F(n-2)"
       }
+    ],
+    writtenQuestions: [
+      {
+        id: "dm_written1",
+        question: "Explain the concept of mathematical induction and provide a simple example."
+      },
+      {
+        id: "dm_written2",
+        question: "Describe what a graph is in discrete mathematics and explain some of its important properties."
+      }
     ]
   },
   "oops": {
@@ -459,6 +523,16 @@ export const quizData: Record<string, {
         question: "What will be the output of System.out.println(10 + 20 + \"Hello\");",
         options: ["30Hello", "10 + 20 + Hello", "1020Hello", "Compilation Error"],
         correctAnswer: "30Hello"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "oops_written1",
+        question: "Explain the concept of polymorphism in OOP and provide a simple example."
+      },
+      {
+        id: "oops_written2",
+        question: "Describe the difference between abstract classes and interfaces in Java."
       }
     ]
   },
@@ -525,6 +599,16 @@ export const quizData: Record<string, {
         options: ["r", "w", "a", "e"],
         correctAnswer: "e"
       }
+    ],
+    writtenQuestions: [
+      {
+        id: "cprog_written1",
+        question: "Explain the concept of pointers in C and their importance."
+      },
+      {
+        id: "cprog_written2",
+        question: "Describe the difference between static and dynamic memory allocation in C."
+      }
     ]
   },
   "flat": {
@@ -589,6 +673,16 @@ export const quizData: Record<string, {
         question: "Which of the following problems is undecidable?",
         options: ["Whether a DFA accepts a particular string", "Whether a PDA accepts a particular string", "Whether a Turing machine halts on a particular input", "Whether two DFAs accept the same language"],
         correctAnswer: "Whether a Turing machine halts on a particular input"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "flat_written1",
+        question: "Explain the difference between a DFA and an NFA and their relationship."
+      },
+      {
+        id: "flat_written2",
+        question: "Describe what a context-free grammar is and provide a simple example."
       }
     ]
   },
@@ -655,6 +749,16 @@ export const quizData: Record<string, {
         options: ["Lines of code", "Cyclomatic complexity", "Halstead complexity", "Function points"],
         correctAnswer: "Cyclomatic complexity"
       }
+    ],
+    writtenQuestions: [
+      {
+        id: "se_written1",
+        question: "Explain the differences between the Waterfall and Agile methodologies in software development."
+      },
+      {
+        id: "se_written2",
+        question: "Describe the importance of software testing and different testing techniques."
+      }
     ]
   },
   "py": {
@@ -719,6 +823,16 @@ export const quizData: Record<string, {
         question: "What is the output of print('Hello'[::-1])?",
         options: ["Hello", "olleH", "H e l l o", "o l l e H"],
         correctAnswer: "olleH"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "py_written1",
+        question: "Explain the concept of list comprehensions in Python and provide an example."
+      },
+      {
+        id: "py_written2",
+        question: "Describe the difference between Python lists, tuples, and dictionaries."
       }
     ]
   },
@@ -785,6 +899,16 @@ export const quizData: Record<string, {
         options: ["Optimizing the entire program at once", "Optimizing each function separately", "Optimizing small segments of code", "Optimizing loops only"],
         correctAnswer: "Optimizing small segments of code"
       }
+    ],
+    writtenQuestions: [
+      {
+        id: "cd_written1",
+        question: "Explain the phases of compilation and their functions."
+      },
+      {
+        id: "cd_written2",
+        question: "Describe what lexical analysis is and the role of a lexical analyzer in a compiler."
+      }
     ]
   },
   "os": {
@@ -849,6 +973,16 @@ export const quizData: Record<string, {
         question: "Which of the following is not a disk scheduling algorithm?",
         options: ["FCFS", "SCAN", "C-SCAN", "LRU"],
         correctAnswer: "LRU"
+      }
+    ],
+    writtenQuestions: [
+      {
+        id: "os_written1",
+        question: "Explain the concept of process scheduling and compare two scheduling algorithms."
+      },
+      {
+        id: "os_written2",
+        question: "Describe what deadlocks are and strategies to handle them in operating systems."
       }
     ]
   }
