@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,12 @@ import {
   Info, 
   History, 
   Star,
-  Home
+  Home,
+  PieChart,
+  Activity,
+  BookOpen,
+  FileText,
+  Award
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
@@ -77,11 +83,11 @@ const Navbar = () => {
         <div className="hidden md:block">
           <Tabs value={getCurrentTab()} className="w-full">
             <TabsList className="h-12 bg-background/40 backdrop-blur-md px-2 border shadow-sm rounded-full">
-              <NavTabItem path="/" icon={<Home className="h-4 w-4" />} label="Home" />
-              <NavTabItem path="/predict" icon={<LineChart className="h-4 w-4" />} label="Predict" />
-              <NavTabItem path="/results" icon={<BarChart4 className="h-4 w-4" />} label="Results" />
-              <NavTabItem path="/history" icon={<History className="h-4 w-4" />} label="History" />
-              <NavTabItem path="/about" icon={<Info className="h-4 w-4" />} label="About" />
+              <NavTabItem path="/" icon={<Home className="h-4 w-4" />} label="Home" color="from-blue-500 to-cyan-400" bgColor="bg-blue-500/10" />
+              <NavTabItem path="/predict" icon={<Activity className="h-4 w-4" />} label="Predict" color="from-emerald-500 to-green-400" bgColor="bg-emerald-500/10" />
+              <NavTabItem path="/results" icon={<PieChart className="h-4 w-4" />} label="Results" color="from-orange-500 to-amber-400" bgColor="bg-orange-500/10" />
+              <NavTabItem path="/history" icon={<History className="h-4 w-4" />} label="History" color="from-purple-500 to-violet-400" bgColor="bg-purple-500/10" />
+              <NavTabItem path="/about" icon={<FileText className="h-4 w-4" />} label="About" color="from-pink-500 to-rose-400" bgColor="bg-pink-500/10" />
             </TabsList>
           </Tabs>
         </div>
@@ -97,28 +103,16 @@ const Navbar = () => {
 const NavTabItem = ({ 
   path, 
   icon, 
-  label 
+  label,
+  color,
+  bgColor
 }: { 
   path: string; 
   icon: React.ReactNode; 
   label: string;
+  color: string;
+  bgColor: string;
 }) => {
-  const colors = {
-    "/": "from-blue-500 to-cyan-400",
-    "/predict": "from-emerald-500 to-green-400",
-    "/results": "from-orange-500 to-amber-400",
-    "/history": "from-purple-500 to-violet-400",
-    "/about": "from-pink-500 to-rose-400"
-  };
-
-  const bgColors = {
-    "/": "bg-blue-500/10",
-    "/predict": "bg-emerald-500/10",
-    "/results": "bg-orange-500/10",
-    "/history": "bg-purple-500/10",
-    "/about": "bg-pink-500/10"
-  };
-
   return (
     <TabsTrigger
       value={path}
@@ -132,7 +126,7 @@ const NavTabItem = ({
             layoutId="tab-indicator"
             className={cn(
               "absolute inset-0 z-10 bg-gradient-to-r rounded-full",
-              colors[path as keyof typeof colors],
+              color,
               "opacity-0 data-[state=active]:opacity-100 transition-opacity"
             )}
             style={{ opacity: 0 }}
@@ -142,7 +136,7 @@ const NavTabItem = ({
           <div 
             className={cn(
               "absolute inset-0 z-0 rounded-full transition-opacity duration-300",
-              bgColors[path as keyof typeof bgColors],
+              bgColor,
               "opacity-0 data-[state=active]:opacity-100"
             )}
           />
@@ -205,16 +199,16 @@ const MobileNav = () => {
             <MobileNavLink href="/" icon={<Home className="h-4 w-4" />} color="bg-blue-500">
               Home
             </MobileNavLink>
-            <MobileNavLink href="/predict" icon={<LineChart className="h-4 w-4" />} color="bg-emerald-500">
+            <MobileNavLink href="/predict" icon={<Activity className="h-4 w-4" />} color="bg-emerald-500">
               Predict
             </MobileNavLink>
-            <MobileNavLink href="/results" icon={<BarChart4 className="h-4 w-4" />} color="bg-orange-500">
+            <MobileNavLink href="/results" icon={<PieChart className="h-4 w-4" />} color="bg-orange-500">
               Results
             </MobileNavLink>
             <MobileNavLink href="/history" icon={<History className="h-4 w-4" />} color="bg-purple-500">
               History
             </MobileNavLink>
-            <MobileNavLink href="/about" icon={<Info className="h-4 w-4" />} color="bg-pink-500">
+            <MobileNavLink href="/about" icon={<FileText className="h-4 w-4" />} color="bg-pink-500">
               About
             </MobileNavLink>
           </div>
