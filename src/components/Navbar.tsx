@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -36,7 +35,6 @@ const Navbar = () => {
     return location.pathname === path;
   };
 
-  // Determine the current page for the tabs
   const getCurrentTab = () => {
     const path = location.pathname;
     if (path === "/") return "/";
@@ -96,7 +94,6 @@ const Navbar = () => {
   );
 };
 
-// NavTabItem component for each tab
 const NavTabItem = ({ 
   path, 
   icon, 
@@ -129,38 +126,32 @@ const NavTabItem = ({
       asChild
     >
       <Link to={path}>
-        <span className="flex items-center gap-1.5">
-          {icon}
-          <span>{label}</span>
-        </span>
-        
-        {/* Active indicator - sliding pill */}
-        <motion.div
-          layout
-          layoutId="tab-indicator"
-          className={cn(
-            "absolute inset-0 z-10 bg-gradient-to-r rounded-full",
-            colors[path as keyof typeof colors],
-            "opacity-0 data-[state=active]:opacity-100 transition-opacity"
-          )}
-          style={{ opacity: 0 }}
-          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-        />
-        
-        {/* Background glow */}
-        <div 
-          className={cn(
-            "absolute inset-0 z-0 rounded-full transition-opacity duration-300",
-            bgColors[path as keyof typeof bgColors],
-            "opacity-0 data-[state=active]:opacity-100"
-          )}
-        />
-        
-        {/* Content on top of the background */}
-        <span className="relative z-20 mix-blend-exclusion text-white font-medium">
-          {icon}
-          <span>{label}</span>
-        </span>
+        <div className="relative z-20">
+          <motion.div
+            layout
+            layoutId="tab-indicator"
+            className={cn(
+              "absolute inset-0 z-10 bg-gradient-to-r rounded-full",
+              colors[path as keyof typeof colors],
+              "opacity-0 data-[state=active]:opacity-100 transition-opacity"
+            )}
+            style={{ opacity: 0 }}
+            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+          />
+          
+          <div 
+            className={cn(
+              "absolute inset-0 z-0 rounded-full transition-opacity duration-300",
+              bgColors[path as keyof typeof bgColors],
+              "opacity-0 data-[state=active]:opacity-100"
+            )}
+          />
+          
+          <span className="relative z-20 mix-blend-exclusion text-white font-medium flex items-center gap-1.5">
+            {icon}
+            <span>{label}</span>
+          </span>
+        </div>
       </Link>
     </TabsTrigger>
   );
@@ -174,7 +165,6 @@ const MobileNav = () => {
     setIsOpen(!isOpen);
   };
 
-  // Close mobile menu when route changes
   useEffect(() => {
     setIsOpen(false);
   }, [location]);
