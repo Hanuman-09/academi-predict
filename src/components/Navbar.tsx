@@ -141,7 +141,7 @@ const NavTabItem = ({
             )}
           />
           
-          <span className="relative z-20 mix-blend-exclusion text-white font-medium flex items-center gap-1.5">
+          <span className="relative z-20 text-black font-medium flex items-center gap-1.5">
             {icon}
             <span>{label}</span>
           </span>
